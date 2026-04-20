@@ -43,17 +43,12 @@ async function getSession(): Promise<OfficerPayload | null> {
   return verifyToken(token);
 }
 
-// Sidebar navigation items
-const navItems = [
-  {
-    href: "/",
-    label: "Dashboard",
-    icon: LayoutDashboard,
-  },
+// Sidebar navigation items for Officer (non-supervisor)
+const officerNavItems = [
   {
     href: "/requests",
-    label: "Requests",
-    icon: ListChecks,
+    label: "Dashboard",
+    icon: LayoutDashboard,
   },
 ];
 
@@ -120,17 +115,19 @@ export default async function DashboardLayout({
           
           {/* Navigation */}
           <nav className="flex-1 p-4 space-y-2">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-              >
-                <item.icon className="w-5 h-5" />
-                {item.label}
-              </Link>
-            ))}
-            
+            {/* Officer items (non-supervisor) */}
+            {!isSupervisor &&
+              officerNavItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                >
+                  <item.icon className="w-5 h-5" />
+                  {item.label}
+                </Link>
+              ))}
+
             {/* Supervisor-only items */}
             {isSupervisor &&
               supervisorNavItems.map((item) => (

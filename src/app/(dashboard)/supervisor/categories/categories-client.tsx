@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { 
   FolderOpen, 
   Plus, 
@@ -49,6 +50,7 @@ interface CategoriesClientProps {
 }
 
 export function CategoriesClient({ session }: CategoriesClientProps) {
+  const router = useRouter();
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -122,6 +124,7 @@ export function CategoriesClient({ session }: CategoriesClientProps) {
         throw new Error(data.error || "Failed to create category");
       }
       
+      router.refresh();
       setShowAddModal(false);
       setFormData({
         name: "",
@@ -161,11 +164,12 @@ export function CategoriesClient({ session }: CategoriesClientProps) {
         body: JSON.stringify(updateData),
       });
       
-      if (!res.ok) {
+if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || "Failed to update category");
       }
       
+      router.refresh();
       setShowEditModal(false);
       setSelectedCategory(null);
       setFormData({
@@ -180,7 +184,7 @@ export function CategoriesClient({ session }: CategoriesClientProps) {
       setError(err.message);
     }
   }
-  
+
   // Handle toggle active
   async function handleToggleActive(category: Category) {
     try {
@@ -194,17 +198,18 @@ export function CategoriesClient({ session }: CategoriesClientProps) {
         }),
       });
       
-      if (!res.ok) {
+if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || "Failed to update category");
       }
       
+      router.refresh();
       fetchCategories();
     } catch (err: any) {
       setError(err.message);
     }
   }
-  
+
   // Handle delete category
   async function handleDeleteCategory(category: Category) {
     if (!confirm("Are you sure you want to delete this category?")) {
@@ -216,17 +221,18 @@ export function CategoriesClient({ session }: CategoriesClientProps) {
         method: "DELETE",
       });
       
-      if (!res.ok) {
+if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || "Failed to delete category");
       }
       
+      router.refresh();
       fetchCategories();
     } catch (err: any) {
       setError(err.message);
     }
   }
-  
+
   // Open edit modal
   function openEditModal(category: Category) {
     setSelectedCategory(category);

@@ -128,3 +128,38 @@
     @apply font-sans;
   }
 }
+
+/* NProgress styles */
+#nprogress {
+  pointer-events: none;
+}
+
+#nprogress .bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  height: 3px;
+  background: oklch(0.205 0 0);
+  transition: transform 0.3s ease;
+}
+
+.dark #nprogress .bar {
+  background: oklch(0.922 0 0);
+}
+
+#nprogress .peg {
+  display: block;
+  position: absolute;
+  right: 0;
+  width: 100px;
+  height: 100%;
+  box-shadow: 0 0 10px oklch(0.205 0 0), 0 0 5px oklch(0.205 0 0);
+  opacity: 1;
+  transform: rotate(3deg) translate(0px, -4px);
+}
+
+.dark #nprogress .peg {
+  box-shadow: 0 0 10px oklch(0.922 0 0), 0 0 5px oklch(0.922 0 0);
+}

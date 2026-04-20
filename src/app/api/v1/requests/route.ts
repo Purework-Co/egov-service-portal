@@ -9,6 +9,32 @@ function generateTicketId(): string {
   return `TKT-${timestamp}-${randomPart}`;
 }
 
+// Helper to find officer with lowest workload
+async function findOfficerWithLowestWorkload(): Promise<string | null> {
+  const officers = await prisma.officer.findMany({
+    where: { role: "officer", isActive: true },
+    include: {
+      _count: {
+        select: {
+          requests: {
+            where: {
+              status: { notIn: ["completed", "rejected"] },
+            },
+          },
+        },
+      },
+    },
+    orderBy: {
+      requests: {
+        _count: "asc",
+      },
+    },
+    take: 1,
+  });
+
+  return officers[0]?.id || null;
+}
+
 // POST - Create new request
 export async function POST(request: NextRequest) {
   try {
@@ -67,6 +93,9 @@ export async function POST(request: NextRequest) {
     const deadline = new Date();
     deadline.setDate(deadline.getDate() + category.deadlineDays);
 
+    // Auto-assign to officer with lowest workload
+    const officerId = await findOfficerWithLowestWorkload();
+
     // Create the request
     const newRequest = await prisma.request.create({
       data: {
@@ -78,9 +107,11 @@ export async function POST(request: NextRequest) {
         description,
         deadline,
         status: "pending",
+        officerId,
       },
       include: {
         category: true,
+        officer: true,
       },
     });
 
@@ -92,6 +123,20 @@ export async function POST(request: NextRequest) {
         description: "Request submitted by citizen",
       },
     });
+
+    // Log officer assignment if auto-assigned
+    if (officerId) {
+      const officer = await prisma.officer.findUnique({
+        where: { id: officerId },
+      });
+      await prisma.activityLog.create({
+        data: {
+          requestId: newRequest.id,
+          action: "OFFICER_ASSIGNED",
+          description: `Request auto-assigned to officer: ${officer?.name || "Unknown"}`,
+        },
+      });
+    }
 
     return NextResponse.json(
       {

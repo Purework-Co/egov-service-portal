@@ -99,7 +99,7 @@ async function getDashboardStats(officerId: string): Promise<DashboardStats> {
   }
 }
 
-// Fetch assigned requests
+// Fetch assigned requests (for officers)
 async function getAssignedRequests(officerId: string): Promise<RequestItem[]> {
   try {
     const res = await fetch(
@@ -117,6 +117,56 @@ async function getAssignedRequests(officerId: string): Promise<RequestItem[]> {
     return data.requests || [];
   } catch {
     return [];
+  }
+}
+
+// Fetch ALL requests (for supervisors)
+async function getAllRequests(): Promise<RequestItem[]> {
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/api/v1/supervisor/requests?limit=10`,
+      {
+        cache: "no-store",
+      }
+    );
+    
+    if (!res.ok) {
+      return [];
+    }
+    
+    const data = await res.json();
+    return data.requests || [];
+  } catch {
+    return [];
+  }
+}
+
+// Fetch supervisor dashboard stats
+async function getSupervisorStats(): Promise<{
+  totalRequests: number;
+  pending: number;
+  overdue: number;
+}> {
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/api/v1/supervisor/stats`,
+      {
+        cache: "no-store",
+      }
+    );
+    
+    if (!res.ok) {
+      return { totalRequests: 0, pending: 0, overdue: 0 };
+    }
+    
+    const data = await res.json();
+    return {
+      totalRequests: data.totalRequests || 0,
+      pending: data.pending || 0,
+      overdue: data.overdue || 0,
+    };
+  } catch {
+    return { totalRequests: 0, pending: 0, overdue: 0 };
   }
 }
 
@@ -170,9 +220,24 @@ export default async function OfficerDashboard() {
     return null;
   }
   
-  const stats = await getDashboardStats(session.officerId);
-  const requests = await getAssignedRequests(session.officerId);
   const isSupervisor = session.role === "supervisor";
+  
+  // Different stats/requests based on role
+  let stats: { pending: number; inReview: number; completedToday: number; overdue: number };
+  if (isSupervisor) {
+    const supervisorStats = await getSupervisorStats();
+    stats = {
+      pending: supervisorStats.pending,
+      inReview: 0,
+      completedToday: 0,
+      overdue: supervisorStats.overdue,
+    };
+  } else {
+    stats = await getDashboardStats(session.officerId);
+  }
+  const requests = isSupervisor 
+    ? await getAllRequests() 
+    : await getAssignedRequests(session.officerId);
   
   return (
     <div className="p-8">

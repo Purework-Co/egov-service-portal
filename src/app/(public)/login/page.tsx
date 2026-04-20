@@ -43,8 +43,13 @@ export default function LoginPage() {
         return;
       }
       
-      // Redirect to dashboard
-      router.push("/");
+      // Redirect to dashboard based on role
+      const { role } = data.user;
+      if (role === "supervisor") {
+        router.push("/supervisor");
+      } else {
+        router.push("/requests");
+      }
       router.refresh();
     } catch (err) {
       setError("An error occurred. Please try again.");

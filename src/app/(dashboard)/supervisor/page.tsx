@@ -58,19 +58,30 @@ async function getSession(): Promise<OfficerPayload | null> {
 // Fetch supervisor stats
 async function getSupervisorStats() {
   try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get("auth-token")?.value;
+
+    const headers: Record<string, string> = {};
+    if (token) {
+      headers["Cookie"] = `auth-token=${token}`;
+    }
+
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/api/v1/supervisor/stats`,
       {
         cache: "no-store",
+        headers,
       },
     );
 
     if (!res.ok) {
+      console.error("Stats API error:", res.status, await res.text());
       return null;
     }
 
     return res.json();
-  } catch {
+  } catch (error) {
+    console.error("Error fetching supervisor stats:", error);
     return null;
   }
 }

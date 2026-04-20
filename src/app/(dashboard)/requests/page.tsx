@@ -157,26 +157,49 @@ export default async function RequestsPage(props: {
   const currentPage = parseInt(searchParams.page || "1");
   
   // Fetch requests with filters
+  const isSupervisor = session.role === "supervisor";
   const fetchRequests = async () => {
     try {
       const params = new URLSearchParams();
-      params.set("officerId", session.officerId);
-      if (statusFilter !== "all") params.set("status", statusFilter);
-      if (categoryFilter !== "all") params.set("category", categoryFilter);
-      if (searchQuery) params.set("search", searchQuery);
-      params.set("page", currentPage.toString());
-      params.set("limit", "20");
       
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/api/v1/officer/requests?${params.toString()}`,
-        { cache: "no-store" }
-      );
-      
-      if (!res.ok) {
-        return { requests: [], total: 0, pages: 0 };
+      if (isSupervisor) {
+        // Supervisor: fetch ALL requests
+        if (statusFilter !== "all") params.set("status", statusFilter);
+        if (categoryFilter !== "all") params.set("category", categoryFilter);
+        if (searchQuery) params.set("search", searchQuery);
+        params.set("page", currentPage.toString());
+        params.set("limit", "20");
+        
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/api/v1/supervisor/requests?${params.toString()}`,
+          { cache: "no-store" }
+        );
+        
+        if (!res.ok) {
+          return { requests: [], total: 0, pages: 0 };
+        }
+        
+        return res.json();
+      } else {
+        // Officer: fetch only assigned requests
+        params.set("officerId", session.officerId);
+        if (statusFilter !== "all") params.set("status", statusFilter);
+        if (categoryFilter !== "all") params.set("category", categoryFilter);
+        if (searchQuery) params.set("search", searchQuery);
+        params.set("page", currentPage.toString());
+        params.set("limit", "20");
+        
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/api/v1/officer/requests?${params.toString()}`,
+          { cache: "no-store" }
+        );
+        
+        if (!res.ok) {
+          return { requests: [], total: 0, pages: 0 };
+        }
+        
+        return res.json();
       }
-      
-      return res.json();
     } catch {
       return { requests: [], total: 0, pages: 0 };
     }
@@ -200,13 +223,12 @@ export default async function RequestsPage(props: {
     }
   };
   
-  const [requestsData, categories] = await Promise.all([
+const [requestsData, categories] = await Promise.all([
     fetchRequests(),
     fetchCategories(),
   ]);
-  
+
   const { requests = [], total = 0, pages = 0 } = requestsData;
-  const isSupervisor = session.role === "supervisor";
   
   return (
     <div className="p-8">

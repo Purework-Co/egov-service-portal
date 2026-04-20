@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -35,7 +36,6 @@ import {
 // Form validation schema
 const trackFormSchema = z.object({
   ticketId: z.string().min(1, "Ticket ID is required"),
-  email: z.string().email("Invalid email address"),
 });
 
 type TrackFormData = z.infer<typeof trackFormSchema>;
@@ -77,19 +77,61 @@ const statusSteps = [
 ];
 
 export default function TrackStatusPage() {
+  const searchParams = useSearchParams();
+  const ticketIdParam = searchParams.get("id");
+
   const [requestData, setRequestData] = useState<RequestData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState("");
+  const autoSearchedRef = useRef(false);
 
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<TrackFormData>({
     resolver: zodResolver(trackFormSchema),
   });
+
+  // Pre-fill form and trigger search when ticket ID in URL
+  useEffect(() => {
+    if (ticketIdParam && !autoSearchedRef.current) {
+      autoSearchedRef.current = true;
+      setValue("ticketId", ticketIdParam);
+
+      // Define the search function inside effect to avoid dependency issues
+      const searchRequest = async () => {
+        setIsLoading(true);
+        setSearchError(null);
+        setRequestData(null);
+
+        try {
+          const response = await fetch(
+            `/api/v1/requests/track?ticketId=${encodeURIComponent(ticketIdParam)}`
+          );
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            setSearchError(result.error || "Failed to fetch request");
+            return;
+          }
+
+          setRequestData(result);
+        } catch (error) {
+          console.error("Error searching request:", error);
+          setSearchError("An unexpected error occurred. Please try again.");
+        } finally {
+          setIsLoading(false);
+        }
+      };
+
+      searchRequest();
+    }
+  }, [ticketIdParam, setValue]);
 
   // Get current status index
   const currentStatusIndex = requestData
@@ -121,30 +163,33 @@ export default function TrackStatusPage() {
   };
 
   // Search handler
-  async function onSearch(data: TrackFormData) {
+  function onSearch(data: TrackFormData) {
     setIsLoading(true);
     setSearchError(null);
     setRequestData(null);
 
     try {
-      const response = await fetch(
+      const response = fetch(
         `/api/v1/requests/track?ticketId=${encodeURIComponent(
           data.ticketId
-        )}&email=${encodeURIComponent(data.email)}`
-      );
+        )}`
+      ).then((res) => res.json());
 
-      const result = await response.json();
-
-      if (!response.ok) {
-        setSearchError(result.error || "Failed to fetch request");
-        return;
-      }
-
-      setRequestData(result);
+      response.then((result) => {
+        if (!result.error) {
+          setRequestData(result);
+        } else {
+          setSearchError(result.error || "Failed to fetch request");
+        }
+      }).catch((error) => {
+        console.error("Error searching request:", error);
+        setSearchError("An unexpected error occurred. Please try again.");
+      }).finally(() => {
+        setIsLoading(false);
+      });
     } catch (error) {
       console.error("Error searching request:", error);
       setSearchError("An unexpected error occurred. Please try again.");
-    } finally {
       setIsLoading(false);
     }
   }
@@ -199,7 +244,7 @@ export default function TrackStatusPage() {
               <CardHeader>
                 <CardTitle>Track Your Request</CardTitle>
                 <CardDescription>
-                  Enter your Ticket ID and email to track your request status
+                  Enter your Ticket ID to track your request status
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -225,20 +270,7 @@ export default function TrackStatusPage() {
                     )}
                   </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email Address</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="your.email@example.com"
-                      {...register("email")}
-                    />
-                    {errors.email && (
-                      <p className="text-sm text-destructive">
-                        {errors.email.message}
-                      </p>
-                    )}
-                  </div>
+                  
 
                   <Button type="submit" className="w-full" disabled={isLoading}>
                     {isLoading ? (

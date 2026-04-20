@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { I18nInitializer } from "@/components/providers/I18nInitializer";
+import { NProgressProvider } from "@/components/providers/NProgressProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,7 +30,9 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <I18nInitializer>{children}</I18nInitializer>
+        <NProgressProvider>
+          <I18nInitializer>{children}</I18nInitializer>
+        </NProgressProvider>
       </body>
     </html>
   );

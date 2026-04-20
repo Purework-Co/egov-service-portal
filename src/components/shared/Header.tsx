@@ -1,12 +1,52 @@
 'use client';
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "./LanguageSwitcher";
 
+interface User {
+  id: string;
+  username: string;
+  name: string;
+  role: string;
+}
+
 export function Header() {
   const { t } = useTranslation();
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function checkAuth() {
+      try {
+        const response = await fetch("/api/v1/auth/me");
+        if (response.ok) {
+          const data = await response.json();
+          setUser(data.user);
+        }
+      } catch (error) {
+        // Not authenticated
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    checkAuth();
+  }, []);
+
+  async function handleLogout() {
+    try {
+      await fetch("/api/v1/auth/logout", { method: "POST" });
+      setUser(null);
+      router.push("/login");
+      router.refresh();
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -56,11 +96,28 @@ export function Header() {
 
         <div className="flex items-center gap-3">
           <LanguageSwitcher />
-          <Link href="/login">
-            <Button variant="outline" size="sm">
-              {t('auth.officerLogin')}
-            </Button>
-          </Link>
+          {isLoading ? (
+            <div className="h-8 w-20 animate-pulse bg-muted rounded" />
+          ) : user ? (
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium hidden sm:inline">
+                {user.name}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleLogout}
+              >
+                {t('nav.logout')}
+              </Button>
+            </div>
+          ) : (
+            <Link href="/login">
+              <Button variant="outline" size="sm">
+                {t('auth.officerLogin')}
+              </Button>
+            </Link>
+          )}
         </div>
       </div>
     </header>

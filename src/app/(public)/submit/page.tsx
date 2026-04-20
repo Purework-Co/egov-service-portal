@@ -26,7 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CheckCircle2, AlertCircle, Loader2, Upload } from "lucide-react";
+import { CheckCircle2, AlertCircle, Loader2, Upload, Copy, Check } from "lucide-react";
 
 // Form validation schema
 const requestFormSchema = z.object({
@@ -56,6 +56,7 @@ export default function SubmitRequestPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const {
     register,
@@ -128,6 +129,17 @@ export default function SubmitRequestPage() {
     }
   }
 
+  // Copy to clipboard function
+  async function copyToClipboard() {
+    try {
+      await navigator.clipboard.writeText(submitSuccess || "");
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      console.error("Failed to copy:", error);
+    }
+  }
+
   if (submitSuccess) {
     return (
       <div className="min-h-screen flex flex-col bg-gradient-to-b from-slate-50 to-white dark:from-slate-950 dark:to-black">
@@ -147,9 +159,29 @@ export default function SubmitRequestPage() {
                   <p className="text-sm text-muted-foreground mb-1">
                     {t('request.yourTicketIdIs')}
                   </p>
-                  <p className="text-2xl font-mono font-bold text-primary">
-                    {submitSuccess}
-                  </p>
+                  <div className="flex items-center justify-center gap-2">
+                    <p className="text-2xl font-mono font-bold text-primary">
+                      {submitSuccess}
+                    </p>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={copyToClipboard}
+                      className="h-8 w-8 shrink-0"
+                      title={copied ? "Copied!" : "Copy ticket ID"}
+                    >
+                      {copied ? (
+                        <Check className="h-4 w-4 text-green-600" />
+                      ) : (
+                        <Copy className="h-4 w-4" />
+                      )}
+                    </Button>
+                  </div>
+                  {copied && (
+                    <p className="text-sm text-green-600 mt-2">
+                      Copied!
+                    </p>
+                  )}
                 </div>
                 <p className="text-sm text-muted-foreground mb-6">
                   {t('request.saveTicketId')}
@@ -270,7 +302,13 @@ export default function SubmitRequestPage() {
                       value={selectedCategoryId}
                     >
                       <SelectTrigger id="category">
-                        <SelectValue placeholder={t('request.selectCategory')} />
+                        <SelectValue placeholder={t('request.selectCategory')}>
+                          {(value) => {
+                            if (!value) return null;
+                            const category = categories.find((c) => c.id === value);
+                            return category?.name || value;
+                          }}
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         {categories.map((category) => (

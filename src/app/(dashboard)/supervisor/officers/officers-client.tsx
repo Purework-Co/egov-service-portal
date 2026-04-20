@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { 
   Users, 
   Plus, 
@@ -55,6 +56,7 @@ interface OfficersClientProps {
 }
 
 export function OfficersClient({ session }: OfficersClientProps) {
+  const router = useRouter();
   const [officers, setOfficers] = useState<Officer[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -115,11 +117,12 @@ export function OfficersClient({ session }: OfficersClientProps) {
         body: JSON.stringify(formData),
       });
       
-      if (!res.ok) {
+if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || "Failed to create officer");
       }
       
+      router.refresh();
       setShowAddModal(false);
       setFormData({ username: "", password: "", name: "", role: "officer" });
       fetchOfficers();
@@ -127,7 +130,7 @@ export function OfficersClient({ session }: OfficersClientProps) {
       setError(err.message);
     }
   }
-  
+
   // Handle update officer
   async function handleUpdateOfficer() {
     if (!selectedOfficer) return;
@@ -149,11 +152,12 @@ export function OfficersClient({ session }: OfficersClientProps) {
         body: JSON.stringify(updateData),
       });
       
-      if (!res.ok) {
+if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || "Failed to update officer");
       }
       
+      router.refresh();
       setShowEditModal(false);
       setShowResetPasswordModal(false);
       setSelectedOfficer(null);
@@ -165,7 +169,7 @@ export function OfficersClient({ session }: OfficersClientProps) {
       setError(err.message);
     }
   }
-  
+
   // Open edit modal
   function openEditModal(officer: Officer) {
     setSelectedOfficer(officer);

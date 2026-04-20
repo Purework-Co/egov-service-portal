@@ -1,16 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 
-// GET - Track request by ticket ID and email
+// GET - Track request by ticket ID
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const ticketId = searchParams.get("ticketId");
-    const email = searchParams.get("email");
 
-    if (!ticketId || !email) {
+    if (!ticketId) {
       return NextResponse.json(
-        { error: "Ticket ID and email are required" },
+        { error: "Ticket ID is required" },
         { status: 400 }
       );
     }
@@ -18,7 +17,6 @@ export async function GET(request: NextRequest) {
     const requestData = await prisma.request.findFirst({
       where: {
         ticketId: ticketId,
-        citizenEmail: email,
       },
       include: {
         category: true,
@@ -34,7 +32,7 @@ export async function GET(request: NextRequest) {
 
     if (!requestData) {
       return NextResponse.json(
-        { error: "Request not found. Please check your ticket ID and email." },
+        { error: "Request not found. Please check your ticket ID." },
         { status: 404 }
       );
     }

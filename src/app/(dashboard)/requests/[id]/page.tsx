@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import Link from "next/link";
 import { JWTPayload } from "jose";
 import { 
@@ -254,13 +255,13 @@ export default async function RequestDetailPage(props: { params: Params }) {
       );
       
       if (res.ok) {
-        redirect(`/requests/${params.id}`);
+        revalidatePath(`/requests/${params.id}`);
       }
     } catch (error) {
       console.error("Failed to update request:", error);
     }
   }
-  
+
   // Add note action server action
   async function addNote(formData: FormData) {
     "use server";
@@ -282,13 +283,13 @@ export default async function RequestDetailPage(props: { params: Params }) {
       );
       
       if (res.ok) {
-        redirect(`/requests/${params.id}`);
+        revalidatePath(`/requests/${params.id}`);
       }
     } catch (error) {
       console.error("Failed to add note:", error);
     }
   }
-  
+
   return (
     <div className="p-8">
       {/* Back button */}
