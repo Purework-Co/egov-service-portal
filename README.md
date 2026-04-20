@@ -6,6 +6,7 @@ A full-stack Next.js web application for managing citizen requests and governmen
 
 - [Overview](#overview)
 - [Features](#features)
+- [Application Flow](#application-flow)
 - [Technology Stack](#technology-stack)
 - [Getting Started](#getting-started)
 - [Project Structure](#project-structure)
@@ -22,7 +23,7 @@ A full-stack Next.js web application for managing citizen requests and governmen
 
 The eGov Task Management System facilitates the submission, tracking, processing, and completion of various government service requests through a multi-role interface. Citizens can submit requests online and track their progress, while government officers and supervisors manage workflows efficiently.
 
-This system is designed for Indonesian local government offices (PEMERINTAH DAERAH) to digitally manage citizen service requests like KTP,KK, business permits, etc.
+This system is designed for Indonesian local government offices (PEMERINTAH DAERAH) to digitally manage citizen service requests like KTP, KK, business permits, etc.
 
 ---
 
@@ -32,10 +33,12 @@ This system is designed for Indonesian local government offices (PEMERINTAH DAER
 - Browse available service categories
 - Submit new service requests online
 - Track request status via ticket ID
+- Copy tracking ID to clipboard with one click
 - Submit feedback on completed requests
 
 ### Officer Features
 - View and manage assigned requests
+- Auto-assignment based on lowest workload
 - Update request status (in review, approved, rejected, completed)
 - Add officer notes to requests
 - View personal dashboard statistics
@@ -53,6 +56,83 @@ This system is designed for Indonesian local government offices (PEMERINTAH DAER
 - Request workflow with status tracking
 - Activity logging
 - Multi-tenant ready architecture
+- **Language switching (EN/ID)** - Full bilingual support
+- **NProgress navigation bar** - Visual loading indicator
+- **Metadata/OG/SEO** - Search engine optimization
+- **Auto-refresh** - On admin actions
+- **Toast notifications** - Real-time feedback
+
+### Functional Requirements Summary
+
+**FR-001**: Citizen submits request at /submit form
+**FR-002**: System generates unique Ticket ID
+**FR-003**: Auto-assign to officer with lowest workload
+**FR-004**: Officer processes request at /officer dashboard
+**FR-005**: Officer updates status (pending → in_review → approved/rejected → completed)
+**FR-006**: Citizen tracks at /track with Ticket ID
+**FR-007**: Supervisor manages officers and categories
+**FR-008**: Generate reports and analytics
+**FR-009**: Activity logging for all actions
+**FR-010**: Citizen feedback on completed requests
+**FR-011**: Multi-language support (EN/ID)
+**FR-012**: Copy tracking ID functionality
+
+---
+
+## Application Flow
+
+### Citizen Request Flow
+
+```
+┌─────────────┐     ┌──────────────┐     ┌─────────────────┐     ┌──────────────┐
+│   Citizen   │────▶│ Submit Form  │────▶│ Auto-Assign    │────▶│   Officer    │
+│  visits /   │     │  /submit     │     │ to Lowest      │     │  Receives   │
+│   landing   │     │  fills form  │     │ Workload       │     │  Request    │
+└─────────────┘     └──────────────┘     └─────────────────┘     └──────────���───┘
+                                                                        │
+                               ┌────────────────────────────────────────┘
+                               ▼
+┌─────────────┐     ┌──────────────┐     ┌─────────────────┐     ┌──────────────┐
+│   Citizen   │◀────│  Track at   │◀────│ Request Status  │◀────│   Officer    │
+│  receives  │     │   /track    │     │    Updated      │     │   Updates    │
+│  Ticket ID  │     │  ?id=TICKET │     │                 │     │    Status    │
+└─────────────┘     └──────────────┘     └─────────────────┘     └──────────────┘
+
+Status Flow: pending → in_review → approved → completed
+                              ↓
+                          rejected
+```
+
+### Officer Workflow
+
+```
+┌─────────────┐     ┌──────────────┐     ┌─────────────────┐     ┌──────────────┐
+│   Officer   │────▶│   Login     │────▶│  View Assigned  │────▶│   Process   │
+│             │     │  /login     │     │   Requests      │     │   Request   │
+└─────────────┘     └──────────────┘     └─────────────────┘     └──────────────┘
+                                                                        │
+                               ┌────────────────────────────────────────┘
+                               ▼
+                        ┌──────────────┐
+                        │ Update Status│
+                        │ Add Notes    │
+                        └──────────────┘
+```
+
+### Supervisor Workflow
+
+```
+┌─────────────┐     ┌──────────────┐     ┌─────────────────┐     ┌──────────────┐
+│  Supervisor │────▶│   Login     │────▶│    Dashboard    │────▶│   Manage    │
+│             │     │  /login     │     │   /supervisor   │     │   Officers  │
+└─────────────┘     └──────────────┘     └─────────────────┘     └──────────────┘
+        │                                                               │
+        └───────────────────────────────────────────────────────────────┘
+                        ┌──────────────┐     ┌─────────────────┐
+                        │   Manage     │────▶│   Generate      │
+                        │  Categories  │     │    Reports      │
+                        └──────────────┘     └─────────────────┘
+```
 
 ---
 
@@ -64,6 +144,8 @@ This system is designed for Indonesian local government offices (PEMERINTAH DAER
 - **Database**: PostgreSQL with Prisma ORM
 - **Authentication**: NextAuth.js 5.0 with JWT
 - **Form Validation**: React Hook Form + Zod
+- **i18n**: next-intl for internationalization
+- **Navigation**: NProgress for progress bar
 
 ### Key Dependencies
 
@@ -78,7 +160,9 @@ This system is designed for Indonesian local government offices (PEMERINTAH DAER
     "zod": "4.3.6",
     "react-hook-form": "7.72.1",
     "lucide-react": "1.8.0",
-    "sonner": "2.0.7"
+    "sonner": "2.0.7",
+    "next-intl": "3.26.5",
+    "nprogress": "0.2.0"
   }
 }
 ```
@@ -358,7 +442,7 @@ MIT License - See LICENSE file for details.
 
 ## Version
 
-v0.1.0 - April 2026
+v0.3.0 - April 2026
 
 ---
 
