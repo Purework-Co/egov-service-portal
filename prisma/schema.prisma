@@ -1,0 +1,120 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.pe/d/schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =====================================================
+// ENUMS
+// =====================================================
+
+enum RequestStatus {
+  pending
+  in_review
+  approved
+  rejected
+  completed
+}
+
+enum OfficerRole {
+  officer
+  supervisor
+}
+
+// =====================================================
+// MODELS
+// =====================================================
+
+model Category {
+  id                  String    @id @default(uuid())
+  name                String
+  description         String?
+  deadlineDays        Int       @default(7)
+  requiredDocuments   String[]
+  isActive            Boolean   @default(true)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  // Relations
+  requests            Request[]
+}
+
+model Request {
+  id            String        @id @default(uuid())
+  ticketId      String       @unique
+  citizenName   String
+  citizenEmail  String
+  citizenPhone  String
+  categoryId    String
+  description   String
+  status        RequestStatus @default(pending)
+  officerId     String?
+  deadline     DateTime
+  officerNotes  String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  // Relations
+  category      Category     @relation(fields: [categoryId], references: [id])
+  officer       Officer?     @relation(fields: [officerId], references: [id])
+  documents     Document[]
+  feedback      Feedback?
+  activityLogs ActivityLog[]
+}
+
+model Document {
+  id          String   @id @default(uuid())
+  requestId   String
+  fileName    String
+  filePath    String
+  fileType    String
+  createdAt   DateTime @default(now())
+
+  // Relations
+  request     Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+}
+
+model Officer {
+  id         String      @id @default(uuid())
+  username   String      @unique
+  password  String
+  name      String
+  role      OfficerRole @default(officer)
+  isActive  Boolean    @default(true)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  // Relations
+  requests            Request[]
+  activityLogs        ActivityLog[]
+}
+
+model Feedback {
+  id         String   @id @default(uuid())
+  requestId  String   @unique
+  rating     Int
+  comment   String?
+  createdAt DateTime @default(now())
+
+  // Relations
+  request   Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+}
+
+model ActivityLog {
+  id          String   @id @default(uuid())
+  requestId   String
+  action     String
+  description String
+  officerId  String?
+  createdAt  DateTime @default(now())
+
+  // Relations
+  request    Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  officer    Officer? @relation(fields: [officerId], references: [id])
+}
