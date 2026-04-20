@@ -1,7 +1,13 @@
+'use client';
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "react-i18next";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 export function Header() {
+  const { t } = useTranslation();
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center justify-between mx-auto px-4 max-w-6xl">
@@ -24,7 +30,7 @@ export function Header() {
               <polyline points="10 9 9 9 8 9" />
             </svg>
           </div>
-          <span className="text-lg font-semibold">eGov Service Portal</span>
+          <span className="text-lg font-semibold">{t('common.appName')}</span>
         </div>
 
         <nav className="hidden md:flex items-center gap-6">
@@ -32,26 +38,27 @@ export function Header() {
             href="/"
             className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
-            Home
+            {t('nav.home')}
           </Link>
           <Link
             href="/submit"
             className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
-            Submit Request
+            {t('nav.submitRequest')}
           </Link>
           <Link
             href="/track"
             className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
-            Track Status
+            {t('nav.trackRequest')}
           </Link>
         </nav>
 
         <div className="flex items-center gap-3">
+          <LanguageSwitcher />
           <Link href="/login">
             <Button variant="outline" size="sm">
-              Officer Login
+              {t('auth.officerLogin')}
             </Button>
           </Link>
         </div>

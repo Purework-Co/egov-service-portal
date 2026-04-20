@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslation } from "react-i18next";
 import Link from "next/link";
 import { Header } from "@/components/shared/Header";
 import { Footer } from "@/components/shared/Footer";
@@ -13,6 +14,7 @@ import { Loader2 } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   
@@ -37,7 +39,7 @@ export default function LoginPage() {
       const data = await response.json();
       
       if (!response.ok) {
-        setError(data.error || "Login failed");
+        setError(data.error || t('auth.loginError'));
         return;
       }
       
@@ -58,9 +60,9 @@ export default function LoginPage() {
       <main className="flex-1 flex items-center justify-center py-12">
         <Card className="w-full max-w-md mx-4">
           <CardHeader>
-            <CardTitle>Officer Login</CardTitle>
+            <CardTitle>{t('auth.loginTitle')}</CardTitle>
             <CardDescription>
-              Enter your credentials to access the admin dashboard
+              {t('home.heroDescription')}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -72,7 +74,7 @@ export default function LoginPage() {
               )}
               
               <div className="space-y-2">
-                <Label htmlFor="username">Username</Label>
+                <Label htmlFor="username">{t('auth.username')}</Label>
                 <Input
                   id="username"
                   name="username"
@@ -83,7 +85,7 @@ export default function LoginPage() {
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">{t('auth.password')}</Label>
                 <Input
                   id="password"
                   name="password"
@@ -98,10 +100,10 @@ export default function LoginPage() {
                 {isLoading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Signing in...
+                    {t('auth.signingIn')}
                   </>
                 ) : (
-                  "Sign In"
+                  t('auth.loginButton')
                 )}
               </Button>
             </form>
@@ -111,7 +113,7 @@ export default function LoginPage() {
                 href="/"
                 className="text-primary hover:underline"
               >
-                Back to Home
+                {t('auth.backToHome')}
               </Link>
             </div>
           </CardContent>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslation } from "react-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -49,6 +50,7 @@ interface Category {
 
 export default function SubmitRequestPage() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -112,7 +114,7 @@ export default function SubmitRequestPage() {
             `${result.error} Your ticket ID: ${result.existingTicketId}`
           );
         } else {
-          setSubmitError(result.error || "Failed to submit request");
+          setSubmitError(result.error || t('request.submitError'));
         }
         return;
       }
@@ -137,31 +139,31 @@ export default function SubmitRequestPage() {
                 <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-600 mb-4">
                   <CheckCircle2 className="h-8 w-8" />
                 </div>
-                <h2 className="text-2xl font-bold mb-2">Request Submitted!</h2>
+                <h2 className="text-2xl font-bold mb-2">{t('request.requestSubmitted')}</h2>
                 <p className="text-muted-foreground mb-6">
-                  Your request has been submitted successfully.
+                  {t('request.requestSubmittedDescription')}
                 </p>
                 <div className="bg-muted rounded-lg p-4 mb-6">
                   <p className="text-sm text-muted-foreground mb-1">
-                    Your Ticket ID is:
+                    {t('request.yourTicketIdIs')}
                   </p>
                   <p className="text-2xl font-mono font-bold text-primary">
                     {submitSuccess}
                   </p>
                 </div>
                 <p className="text-sm text-muted-foreground mb-6">
-                  Please save your Ticket ID to track your request status.
+                  {t('request.saveTicketId')}
                 </p>
                 <div className="flex flex-col gap-3">
                   <Button onClick={() => router.push("/track")} className="w-full">
-                    Track Status
+                    {t('request.trackStatus')}
                   </Button>
                   <Button
                     variant="outline"
                     onClick={() => router.push("/")}
                     className="w-full"
                   >
-                    Back to Home
+                    {t('request.backToHome')}
                   </Button>
                 </div>
               </div>
@@ -181,9 +183,9 @@ export default function SubmitRequestPage() {
         <div className="container mx-auto px-4 max-w-2xl">
           <Card>
             <CardHeader>
-              <CardTitle>Submit New Request</CardTitle>
+              <CardTitle>{t('request.newRequest')}</CardTitle>
               <CardDescription>
-                Fill out the form below to submit a new service request
+                {t('home.servicesDescription')}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -203,11 +205,11 @@ export default function SubmitRequestPage() {
                   {/* Full Name */}
                   <div className="space-y-2">
                     <Label htmlFor="citizenName">
-                      Full Name <span className="text-destructive">*</span>
+                      {t('request.fullName')} <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       id="citizenName"
-                      placeholder="Enter your full name"
+                      placeholder={t('request.fullName')}
                       {...register("citizenName")}
                     />
                     {errors.citizenName && (
@@ -220,7 +222,7 @@ export default function SubmitRequestPage() {
                   {/* Email */}
                   <div className="space-y-2">
                     <Label htmlFor="citizenEmail">
-                      Email Address <span className="text-destructive">*</span>
+                      {t('request.emailAddress')} <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       id="citizenEmail"
@@ -238,7 +240,7 @@ export default function SubmitRequestPage() {
                   {/* Phone */}
                   <div className="space-y-2">
                     <Label htmlFor="citizenPhone">
-                      Phone Number <span className="text-destructive">*</span>
+                      {t('request.phoneNumber')} <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       id="citizenPhone"
@@ -256,7 +258,7 @@ export default function SubmitRequestPage() {
                   {/* Category */}
                   <div className="space-y-2">
                     <Label htmlFor="category">
-                      Service Category{" "}
+                      {t('request.serviceCategory')}{" "}
                       <span className="text-destructive">*</span>
                     </Label>
                     <Select
@@ -268,7 +270,7 @@ export default function SubmitRequestPage() {
                       value={selectedCategoryId}
                     >
                       <SelectTrigger id="category">
-                        <SelectValue placeholder="Select a category" />
+                        <SelectValue placeholder={t('request.selectCategory')} />
                       </SelectTrigger>
                       <SelectContent>
                         {categories.map((category) => (
@@ -289,7 +291,7 @@ export default function SubmitRequestPage() {
                   {selectedCategory && (
                     <div className="rounded-lg bg-muted p-4">
                       <p className="font-medium mb-2">
-                        Required Documents:
+                        {t('request.requiredDocuments')}:
                       </p>
                       <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
                         {selectedCategory.requiredDocuments.map((doc, index) => (
@@ -297,7 +299,7 @@ export default function SubmitRequestPage() {
                         ))}
                       </ul>
                       <p className="text-sm text-muted-foreground mt-2">
-                        Processing time: {selectedCategory.deadlineDays} days
+                        {t('request.processingTime')}: {selectedCategory.deadlineDays} {t('home.daysProcessing')}
                       </p>
                     </div>
                   )}
@@ -305,11 +307,11 @@ export default function SubmitRequestPage() {
                   {/* Description */}
                   <div className="space-y-2">
                     <Label htmlFor="description">
-                      Description <span className="text-destructive">*</span>
+                      {t('request.description')} <span className="text-destructive">*</span>
                     </Label>
                     <Textarea
                       id="description"
-                      placeholder="Describe your request in detail..."
+                      placeholder={t('request.description')}
                       rows={5}
                       {...register("description")}
                     />
@@ -323,18 +325,18 @@ export default function SubmitRequestPage() {
                   {/* File Upload */}
                   <div className="space-y-2">
                     <Label htmlFor="documents">
-                      Upload Documents{" "}
+                      {t('request.uploadDocuments')}{" "}
                       <span className="text-muted-foreground text-xs">
-                        (Optional)
+                        ({t('request.optional')})
                       </span>
                     </Label>
                     <div className="border-2 border-dashed border-border rounded-lg p-8 text-center cursor-pointer hover:border-primary/50 transition-colors">
                       <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
                       <p className="text-sm text-muted-foreground">
-                        Click to upload or drag and drop
+                        {t('request.clickToUpload')}
                       </p>
                       <p className="text-xs text-muted-foreground mt-1">
-                        PDF, PNG, JPG up to 10MB
+                        {t('request.fileTypes')}
                       </p>
                       <input
                         type="file"
@@ -350,7 +352,7 @@ export default function SubmitRequestPage() {
                     {isSubmitting && (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     )}
-                    {isSubmitting ? "Submitting..." : "Submit Request"}
+                    {isSubmitting ? t('request.submitting') : t('common.submit')}
                   </Button>
                 </form>
               )}

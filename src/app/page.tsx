@@ -1,42 +1,45 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { Header } from "@/components/shared/Header";
 import { Footer } from "@/components/shared/Footer";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Briefcase,
-  FileText,
-  CreditCard,
-  Shield,
-  MapPin,
-  AlertCircle,
-} from "lucide-react";
+import { CategoriesList } from "@/components/shared/CategoriesList";
+import { Shield } from "lucide-react";
 
-export default async function Home() {
-  // Fetch active categories from database
-  const categories = await prisma.category.findMany({
+// Translation strings - these come from the client-side i18n
+// Using static strings since this is a server component
+const t = {
+  governmentServicesPortal: "Government Services Portal",
+  welcome: "Digital Government Services",
+  heroDescription:
+    "Submit and track your government service requests easily. Simple, fast, and transparent.",
+  cta: "Submit Request",
+  track: "Track Status",
+  availableServices: "Available Services",
+  servicesDescription:
+    "Choose from our range of government service categories",
+  howItWorks: "How It Works",
+  howItWorksDescription: "Three simple steps to submit your request",
+  step1Title: "Choose Service",
+  step1Description:
+    "Select the type of service you need from the available categories",
+  step2Title: "Submit Details",
+  step2Description: "Fill in your information and required documents",
+  step3Title: "Track Progress",
+  step3Description: "Use your ticket ID to check the status anytime",
+};
+
+// Server component to fetch categories
+async function getCategories() {
+  return prisma.category.findMany({
     where: { isActive: true },
     orderBy: { name: "asc" },
   });
+}
 
-  // Map category names to icons
-  const getCategoryIcon = (name: string) => {
-    const iconMap: Record<string, React.ReactNode> = {
-      "Building Permit": <Briefcase className="h-8 w-8" />,
-      "Business License": <FileText className="h-8 w-8" />,
-      "ID/Card Request": <CreditCard className="h-8 w-8" />,
-      "Document Certification": <FileText className="h-8 w-8" />,
-      "Service Complaint": <AlertCircle className="h-8 w-8" />,
-    };
-    return iconMap[name] || <FileText className="h-8 w-8" />;
-  };
+export default async function Home() {
+  const categories = await getCategories();
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-slate-50 to-white dark:from-slate-950 dark:to-black">
@@ -50,14 +53,13 @@ export default async function Home() {
             <div className="max-w-3xl mx-auto text-center">
               <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 para text-sm text-white/90">
                 <Shield className="h-4 w-4" />
-                <span>Government Services Portal</span>
+                <span>{t.governmentServicesPortal}</span>
               </div>
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
-                e-Government Service Portal
+                {t.welcome}
               </h1>
               <p className="text-lg md:text-xl text-blue-100 mb-10 max-w-2xl mx-auto">
-                Submit requests, track status, and manage government services all in one place.
-                Fast, reliable, and secure citizen services.
+                {t.heroDescription}
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link href="/submit">
@@ -65,7 +67,7 @@ export default async function Home() {
                     size="lg"
                     className="w-full sm:w-auto text-base px-8"
                   >
-                    Submit Request
+                    {t.cta}
                   </Button>
                 </Link>
                 <Link href="/track">
@@ -74,7 +76,7 @@ export default async function Home() {
                     variant="outline"
                     className="w-full sm:w-auto text-base px-8 border-white/30 text-white hover:bg-white/10 hover:text-white"
                   >
-                    Track Status
+                    {t.track}
                   </Button>
                 </Link>
               </div>
@@ -87,50 +89,16 @@ export default async function Home() {
           <div className="container mx-auto px-4 max-w-6xl">
             <div className="text-center mb-12">
               <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
-                Available Services
+                {t.availableServices}
               </h2>
               <p className="text-muted-foreground max-w-xl mx-auto">
-                Choose from our range of government service categories.
-                Submit your request and receive timely responses.
+                {t.servicesDescription}
               </p>
             </div>
 
-            {categories.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {categories.map((category) => (
-                  <Link key={category.id} href="/submit">
-                    <Card className="h-full transition-all duration-200 hover:shadow-lg hover:border-primary/50 cursor-pointer group">
-                      <CardHeader>
-                        <div className="flex items-start gap-4">
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                            {getCategoryIcon(category.name)}
-                          </div>
-                          <div className="flex-1">
-                            <CardTitle className="text-lg mb-1">
-                              {category.name}
-                            </CardTitle>
-                            <CardDescription>
-                              {category.description || "Government service request"}
-                            </CardDescription>
-                          </div>
-                        </div>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="flex items-center justify-between text-sm text-muted-foreground">
-                          <span>{category.requiredDocuments.length} documents required</span>
-                          <span>{category.deadlineDays} days processing</span>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-12 text-muted-foreground">
-                <MapPin className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <p>No services currently available. Please check back later.</p>
-              </div>
-            )}
+            <Suspense fallback={<CategoriesListSkeleton />}>
+              <CategoriesList categories={categories} />
+            </Suspense>
           </div>
         </section>
 
@@ -139,10 +107,10 @@ export default async function Home() {
           <div className="container mx-auto px-4 max-w-6xl">
             <div className="text-center mb-12">
               <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
-                How It Works
+                {t.howItWorks}
               </h2>
               <p className="text-muted-foreground max-w-xl mx-auto">
-                A simple three-step process to handle your government requests
+                {t.howItWorksDescription}
               </p>
             </div>
 
@@ -151,27 +119,27 @@ export default async function Home() {
                 <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground text-2xl font-bold mb-4">
                   1
                 </div>
-                <h3 className="text-lg font-semibold mb-2">Submit Request</h3>
+                <h3 className="text-lg font-semibold mb-2">{t.step1Title}</h3>
                 <p className="text-muted-foreground text-sm">
-                  Fill out the form with your details and required documents.
+                  {t.step1Description}
                 </p>
               </div>
               <div className="text-center">
                 <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground text-2xl font-bold mb-4">
                   2
                 </div>
-                <h3 className="text-lg font-semibold mb-2">Track Status</h3>
+                <h3 className="text-lg font-semibold mb-2">{t.step2Title}</h3>
                 <p className="text-muted-foreground text-sm">
-                  Use your ticket ID to monitor your request progress.
+                  {t.step2Description}
                 </p>
               </div>
               <div className="text-center">
                 <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground text-2xl font-bold mb-4">
                   3
                 </div>
-                <h3 className="text-lg font-semibold mb-2">Receive Response</h3>
+                <h3 className="text-lg font-semibold mb-2">{t.step3Title}</h3>
                 <p className="text-muted-foreground text-sm">
-                  Get updates on your request and provide feedback.
+                  {t.step3Description}
                 </p>
               </div>
             </div>
@@ -180,6 +148,17 @@ export default async function Home() {
       </main>
 
       <Footer />
+    </div>
+  );
+}
+
+// Skeleton loader for categories
+function CategoriesListSkeleton() {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {[1, 2, 3].map((i) => (
+        <div key={i} className="h-40 rounded-lg border bg-card animate-pulse" />
+      ))}
     </div>
   );
 }

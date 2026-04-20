@@ -1,36 +1,369 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# eGov Task Management System
+
+A full-stack Next.js web application for managing citizen requests and government service workflows in Indonesian local government (e-government).
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Features](#features)
+- [Technology Stack](#technology-stack)
+- [Getting Started](#getting-started)
+- [Project Structure](#project-structure)
+- [Database Schema](#database-schema)
+- [API Endpoints](#api-endpoints)
+- [Authentication](#authentication)
+- [Development](#development)
+- [Deployment](#deployment)
+- [License](#license)
+
+---
+
+## Overview
+
+The eGov Task Management System facilitates the submission, tracking, processing, and completion of various government service requests through a multi-role interface. Citizens can submit requests online and track their progress, while government officers and supervisors manage workflows efficiently.
+
+This system is designed for Indonesian local government offices (PEMERINTAH DAERAH) to digitally manage citizen service requests like KTP,KK, business permits, etc.
+
+---
+
+## Features
+
+### Citizen Features
+- Browse available service categories
+- Submit new service requests online
+- Track request status via ticket ID
+- Submit feedback on completed requests
+
+### Officer Features
+- View and manage assigned requests
+- Update request status (in review, approved, rejected, completed)
+- Add officer notes to requests
+- View personal dashboard statistics
+
+### Supervisor Features
+- Full access to all requests and reports
+- Manage officer accounts (create, update, deactivate)
+- Manage service categories
+- Generate summary reports
+- View officer performance metrics
+
+### System Features
+- JWT-based authentication
+- Role-based access control (RBAC)
+- Request workflow with status tracking
+- Activity logging
+- Multi-tenant ready architecture
+
+---
+
+## Technology Stack
+
+- **Framework**: Next.js 16.2.4 with App Router
+- **Language**: TypeScript
+- **UI**: React 19.2.4 + Tailwind CSS 4
+- **Database**: PostgreSQL with Prisma ORM
+- **Authentication**: NextAuth.js 5.0 with JWT
+- **Form Validation**: React Hook Form + Zod
+
+### Key Dependencies
+
+```json
+{
+  "dependencies": {
+    "next": "16.2.4",
+    "react": "19.2.4",
+    "@prisma/client": "5.22.0",
+    "next-auth": "5.0.0-beta.31",
+    "bcryptjs": "3.0.3",
+    "zod": "4.3.6",
+    "react-hook-form": "7.72.1",
+    "lucide-react": "1.8.0",
+    "sonner": "2.0.7"
+  }
+}
+```
+
+---
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18.x or higher
+- PostgreSQL 14.x or higher
+- npm 9.x or higher
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd sdlc-web-egov
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Configure environment variables**
+   ```bash
+   cp .env.example .env
+   ```
+
+   Edit `.env` with your configuration:
+   ```env
+   DATABASE_URL="postgresql://postgres:password@localhost:5432/egov?schema=public"
+   NEXTAUTH_SECRET="your-secret-key"
+   NEXTAUTH_URL="http://localhost:3000"
+   ```
+
+4. **Generate Prisma client**
+   ```bash
+   npx prisma generate
+   ```
+
+5. **Run database migrations**
+   ```bash
+   npx prisma migrate dev --name init
+   ```
+
+6. **Start development server**
+   ```bash
+   npm run dev
+   ```
+
+7. **Access the application**
+   - Public portal: http://localhost:3000
+   - Login: http://localhost:3000/login
+
+---
+
+## Project Structure
+
+```
+src/
+├── app/                          # Next.js App Router
+│   ├── (dashboard)/            # Protected dashboard pages
+│   │   ├── layout.tsx         # Dashboard layout with sidebar
+│   │   ├── page.tsx          # Redirect to appropriate dashboard
+│   │   ├── requests/         # Request management
+│   │   └── supervisor/       # Supervisor management
+│   │       ├── categories/   # Category management
+│   │       ├── officers/    # Officer management
+│   │       └── reports/      # Reports dashboard
+│   ├── (public)/             # Public pages
+│   │   ├── login/           # Login page
+│   │   ├── submit/          # Submit request
+│   │   └── track/           # Track request
+│   ├── api/                 # API Routes
+│   │   └── v1/             # API v1
+│   │       ├── auth/         # Authentication
+│   │       ├── categories/   # Public categories
+│   │       ├── requests/     # Request management
+│   │       ├── officer/      # Officer endpoints
+│   │       └── supervisor/   # Supervisor endpoints
+│   ├── globals.css          # Global styles
+│   ├── layout.tsx           # Root layout
+│   └── page.tsx            # Landing page
+├── components/
+│   ├── shared/              # Shared components
+│   │   ├── Header.tsx      # Navigation header
+│   │   └── Footer.tsx      # Footer
+│   └── ui/                 # Reusable UI components
+│       ├── button.tsx      # Button
+│       ├── input.tsx       # Input field
+│       ├── select.tsx      # Select dropdown
+│       ├── card.tsx        # Card
+│       ├── table.tsx        # Table
+│       └── ...
+├── lib/
+│   ├── db.ts               # Prisma client singleton
+│   └── utils.ts           # Utility functions
+└── docs/                  # Documentation
+    ├── TECHNICAL-SPEC.md  # Technical specification
+    ├── API.md            # API documentation
+    └── DEPLOYMENT.md     # Deployment guide
+```
+
+---
+
+## Database Schema
+
+### Models
+
+| Model         | Description                           |
+|--------------|--------------------------------------|
+| Category     | Service categories                   |
+| Request      | Citizen service requests              |
+| Document    | Uploaded documents                 |
+| Officer     | System users (officers/supervisors)   |
+| Feedback    | Citizen feedback                  |
+| ActivityLog | Request activity history         |
+
+### Enums
+
+```prisma
+enum RequestStatus {
+  pending
+  in_review
+  approved
+  rejected
+  completed
+}
+
+enum OfficerRole {
+  officer
+  supervisor
+}
+```
+
+### Relationships
+
+- Category has many Requests
+- Request belongs to Category
+- Request belongs to Officer (assigned)
+- Request has many Documents
+- Request has one Feedback
+- Request has many ActivityLogs
+
+---
+
+## API Endpoints
+
+### Public Endpoints
+
+| Method | Endpoint                  | Description                      |
+|--------|---------------------------|----------------------------------|
+| POST   | /api/v1/auth/login       | Officer login                  |
+| GET    | /api/v1/categories       | List active categories         |
+| POST   | /api/v1/requests        | Submit new request             |
+| GET    | /api/v1/requests/track  | Track request by ticket ID    |
+| POST   | /api/v1/feedback        | Submit feedback               |
+
+### Officer Endpoints (Authenticated)
+
+| Method | Endpoint                       | Description                  |
+|--------|--------------------------------|-------------------------------|
+| GET    | /api/v1/officer/stats        | Dashboard statistics         |
+| GET    | /api/v1/officer/requests    | List assigned requests       |
+| GET    | /api/v1/officer/requests/:id| Request details             |
+| PATCH  | /api/v1/officer/requests/:id| Update request status      |
+
+### Supervisor Endpoints (Authenticated)
+
+| Method | Endpoint                          | Description             |
+|--------|-----------------------------------|------------------------|
+| GET    | /api/v1/supervisor/stats         | Dashboard stats       |
+| GET    | /api/v1/supervisor/officers    | List officers        |
+| POST   | /api/v1/supervisor/officers   | Create officer      |
+| GET    | /api/v1/supervisor/categories| List categories     |
+| POST   | /api/v1/supervisor/categories| Create category    |
+| GET    | /api/v1/supervisor/reports   | Summary reports    |
+
+---
+
+## Authentication
+
+### Login Flow
+
+1. Officer enters username and password at `/login`
+2. System validates credentials via bcrypt comparison
+3. NextAuth.js creates JWT session token
+4. Token stored in HTTP-only cookie
+5. Redirect to role-based dashboard
+
+### Role-Based Access Control
+
+- **Officer**: Can manage assigned requests
+- **Supervisor**: Full system access
+
+### Protected Routes
+
+All `/supervisor/*` routes require supervisor role JWT claim.
+
+---
+
+## Development
+
+### Running Tests
+
+```bash
+# Run ESLint
+npm run lint
+
+# Type check
+npx tsc --noEmit
+```
+
+### Database Operations
+
+```bash
+# Create new migration
+npx prisma migrate dev --name migration_name
+
+# Apply migrations
+npx prisma migrate deploy
+
+# Reset database (development only)
+npx prisma migrate reset
+
+# Open Prisma Studio
+npx prisma studio
+```
+
+### Building for Production
+
+```bash
+# Build Next.js application
+npm run build
+
+# Start production server
+npm run start
+```
+
+---
+
+## Deployment
+
+### Local Development
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Docker Deployment
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+# Build and run with Docker Compose
+docker-compose up -d --build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Production
 
-## Learn More
+1. Build the application: `npm run build`
+2. Configure environment variables
+3. Run migrations: `npx prisma migrate deploy`
+4. Start with PM2 or similar process manager
 
-To learn more about Next.js, take a look at the following resources:
+See `docs/DEPLOYMENT.md` for detailed deployment instructions.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## License
 
-## Deploy on Vercel
+MIT License - See LICENSE file for details.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Version
+
+v0.1.0 - April 2026
+
+---
+
+## Support
+
+For issues and questions:
+- Create an issue on GitHub
+- Check documentation in `docs/` directory
